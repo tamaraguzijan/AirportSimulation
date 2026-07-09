@@ -1,23 +1,48 @@
 import exceptions.IllegalArguments;
 import exceptions.InvalidFileFormat;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.PrintWriter;
 import java.util.ArrayList;
 
 public class CSVHandler extends FileHandler {
 
-    @Override
-    public ArrayList<Airport> readAirports(String path) throws Exception {
-        return null;
-    }
 
     @Override
-    public ArrayList<Flight> readFlights(String path) throws Exception {
-        return null;
+    public void read(String path, ArrayList<Airport> airports, ArrayList<Flight> flights) throws Exception {
+        try(BufferedReader br=new BufferedReader(new FileReader(path))){
+            String line;
+            boolean readAirports=false;
+            boolean readFlights=false;
+            while ((line=br.readLine())!=null){
+                if (line.isBlank()) continue;
+                if (line.equals("# AIRPORTS")) {
+                    readAirports=true;
+                    continue;
+                }
+                if (line.equals("# FLIGHTS")){
+                    readAirports=false;
+                    readFlights=true;
+                    continue;
+                }
+                if (line.startsWith("CODE")||line.startsWith("FROM")) continue;
+                if (readAirports) airports.add(parseAirport(line));
+                if (readFlights) flights.add(parseFlight(line));
+            }
+        }
     }
 
     @Override
     public void write(String path, ArrayList<Airport> airports, ArrayList<Flight> flights) throws Exception {
-
+        try (PrintWriter pw=new PrintWriter(path)){
+            pw.println("# AIRPORTS");
+            pw.println("CODE,NAME,X,Y");
+            for (Airport a:airports) pw.println(serializeAirport(a));
+            pw.println("# FLIGHTS");
+            pw.println("FROM,TO,DEPARTURE,DURATION");
+            for (Flight f:flights) pw.println(serializeFlight(f));
+        }
     }
 
     @Override
@@ -34,12 +59,17 @@ public class CSVHandler extends FileHandler {
     public Airport parseAirport(String line) throws Exception{
         String[] args= line.split(",");
         if (args.length!=4) throw new InvalidFileFormat();
-        return new Airport(args[1],args[0],Double.parseDouble(args[2]), Double.parseDouble(args[3]));
+        return new Airport(args[1],args[0],Integer.parseInt(args[2]), Integer.parseInt(args[3]));
     }
 
     @Override
     public Flight parseFlight(String line) throws  Exception{
         String[] args=line.split(",");
+        if (args.length!=4) throw new InvalidFileFormat();
+        Airport from=Airport.getAirport(args[0]);
+        Airport to=Airport.getAirport(args[1]);
+        if (from==null||to==null) throw new InvalidFileFormat();
+        return new Flight(from,to,args[2],Integer.parseInt(args[3]));
 
     }
 

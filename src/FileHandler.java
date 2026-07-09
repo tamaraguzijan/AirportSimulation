@@ -1,10 +1,7 @@
 import java.util.ArrayList;
 
 public abstract class FileHandler {
-    public abstract ArrayList<Airport> readAirports(String path) throws Exception;
-
-    public abstract ArrayList<Flight> readFlights(String path) throws Exception;
-
+    public abstract void read(String path, ArrayList<Airport> airports, ArrayList<Flight> flights) throws Exception;
     public abstract void write(String path, ArrayList<Airport> airports, ArrayList<Flight> flights) throws Exception;
 
     public abstract String serializeAirport(Airport a);
