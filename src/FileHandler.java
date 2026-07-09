@@ -8,9 +8,9 @@ public abstract class FileHandler {
 
     public abstract String serializeFlight(Flight f);
 
-    public abstract Airport parseAirport(String line) throws Exception;
+    public abstract Airport parseAirport(String o) throws Exception;
 
-    public abstract Flight parseFlight(String line) throws  Exception;
+    public abstract Flight parseFlight(String o) throws  Exception;
 
 }
 
