@@ -1,9 +1,12 @@
+package fileUtil;
+
 import com.google.gson.*;
 import exceptions.InvalidFileFormat;
+import model.Airport;
+import model.Flight;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 
@@ -64,7 +67,7 @@ public class JSONFileHandler extends FileHandler {
 
     @Override
     public String serializeFlight(Flight f) {
-        String out="{\"from\":\""+f.getAirport1().getCode()+"\",\"to\":\""+f.getAirport2().getCode()+"\",\"departure\":\""+String.format("%02d:%02d",f.getDepartureTime()/60, f.getDepartureTime()%60)+"\",\"duration\":\""+f.getFlightDuration()+"}";
+        String out="{\"from\":\""+f.getAirport1().getCode()+"\",\"to\":\""+f.getAirport2().getCode()+"\",\"departure\":\""+String.format("%02d:%02d",f.getDepartureTime()/60, f.getDepartureTime()%60)+"\",\"duration\":"+f.getFlightDuration()+"}";
         return out;
     }
 

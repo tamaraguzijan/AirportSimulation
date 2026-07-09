@@ -1,3 +1,8 @@
+package fileUtil;
+
+import model.Airport;
+import model.Flight;
+
 import java.util.ArrayList;
 
 public abstract class FileHandler {

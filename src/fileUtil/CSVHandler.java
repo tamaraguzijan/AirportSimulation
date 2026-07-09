@@ -1,5 +1,8 @@
-import exceptions.IllegalArguments;
+package fileUtil;
+
 import exceptions.InvalidFileFormat;
+import model.Airport;
+import model.Flight;
 
 import java.io.BufferedReader;
 import java.io.FileReader;

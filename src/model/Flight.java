@@ -1,7 +1,9 @@
+package model;
+
 import exceptions.IllegalArguments;
 
 public class Flight {
-    public Flight(Airport airport1, Airport airport2,  String departure, int flightDuration) throws IllegalArguments {
+    public Flight(Airport airport1, Airport airport2, String departure, int flightDuration) throws IllegalArguments {
         validateFlights(airport1,airport2, departure, flightDuration );
         this.airport1 = airport1;
         this.airport2 = airport2;

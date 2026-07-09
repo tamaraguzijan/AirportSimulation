@@ -7,9 +7,9 @@ HND,Tokyo Haneda,70,36
 DXB,Dubai International,28,25
 SIN,Singapore Changi,52,1
 LAX,Los Angeles International,-59,34
-FRA,Frankfurt Airport,4,50
+FRA,Frankfurt model.Airport,4,50
 AMS,Amsterdam Schiphol,3,52
-IST,Istanbul Airport,15,41
+IST,Istanbul model.Airport,15,41
 ATL,Hartsfield Jackson Atlanta,-42,33
 PEK,Beijing Capital,58,40
 SYD,Sydney Kingsford Smith,76,-34

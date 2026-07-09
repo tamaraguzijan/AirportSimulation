@@ -1,3 +1,5 @@
+package model;
+
 import exceptions.IllegalArguments;
 
 import java.util.HashMap;
