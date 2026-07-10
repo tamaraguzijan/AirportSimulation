@@ -7,12 +7,19 @@ public class InactivityTimer extends Thread{
         this.mainFrame=frame;
         this.setDaemon(true);
     }
+    public void pause(){
+        paused=true;
+    }
+    public void resume(){
+        paused=false;
+        interrupt();
+    }
     @Override
     public void run(){
         while(true){
             try{
                 Thread.sleep(60000);
-                mainFrame.inactivityWarning();
+                if (!paused) mainFrame.inactivityWarning();
             }
             catch (InterruptedException e){
 
@@ -21,4 +28,5 @@ public class InactivityTimer extends Thread{
 
     }
     private MainFrame mainFrame;
+    private volatile boolean paused=false;
 }

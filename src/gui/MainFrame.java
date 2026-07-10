@@ -19,17 +19,20 @@ import java.util.ArrayList;
 public class MainFrame extends Frame {
     public MainFrame(){
         super("Air Traffic Simulation");
-        this.setSize(900 ,600);
-        this.addWindowListener(new WindowAdapter() {
+        setSize(900 ,600);
+        addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
                 dispose();
             }
         });
-        this.setLayout(new BorderLayout());
-        //this.add(north,BorderLayout.N)
-        this.add(createCenterPanel(), BorderLayout.CENTER);
-        this.add(createNorthPanel(), BorderLayout.NORTH);
+        setLayout(new BorderLayout());
+        add(north,BorderLayout.NORTH);
+        add(center,BorderLayout.CENTER);
+        north.add(createNorthPanel(),"TABLE");
+        north.add(createNorthMap(),"MAP");
+        center.add(createCenterPanel(),"TABLE");
+        center.add(mapPanel,"MAP");
         airportTable.setDefaultEditor(Object.class, null);
         flightTable.setDefaultEditor(Object.class, null);
         airportTable.getTableHeader().setReorderingAllowed(false);
@@ -54,6 +57,16 @@ public class MainFrame extends Frame {
         centerPanel.add(flightsPanel);
         return centerPanel;
     }
+    private Panel createNorthMap(){
+        Panel northMap=new Panel();
+        Button tableView=new Button("Go To Table");
+        northMap.add(tableView);
+        tableView.addActionListener(e->{
+            northCard.show(north, "TABLE");
+            centerCard.show(center,"TABLE");
+        });
+        return northMap;
+    }
     private Panel createNorthPanel(){
         Panel northPanel=new Panel();
         northPanel.setLayout(new GridLayout(2,1));
@@ -64,10 +77,12 @@ public class MainFrame extends Frame {
         Button addFlight=new Button("Add Flight");
         Button load=new Button ("Load");
         Button save=new Button("Save");
+        Button mapView=new Button("Go To Map");
         northButtons.add(addAirport);
         northButtons.add(addFlight);
         northButtons.add(load);
         northButtons.add(save);
+        northButtons.add(mapView);
         northPanel.add(northButtons);
         addAirport.addActionListener(e->{
             timer.interrupt();
@@ -83,8 +98,9 @@ public class MainFrame extends Frame {
             timer.interrupt();
             FileDialog fd=new FileDialog(this, "Load", FileDialog.LOAD);
             fd.setVisible(true);
-            String path=fd.getDirectory()+fd.getFile();
             if (fd.getFile()==null) return;
+            String path=fd.getDirectory()+fd.getFile();
+
             try{
                 FileHandler handler;
                 if (path.endsWith("csv")) handler=new CSVHandler();
@@ -118,6 +134,10 @@ public class MainFrame extends Frame {
                 JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.WARNING_MESSAGE);
             }
         });
+        mapView.addActionListener(e->{
+            northCard.show(north, "MAP");
+            centerCard.show(center,"MAP");
+        });
         return northPanel;
     }
     private void displayTable(){
@@ -129,6 +149,7 @@ public class MainFrame extends Frame {
         for (Flight f:flights){
             flightModel.addRow(new Object[]{f.getAirport1().getCode(),f.getAirport2().getCode(),String.format("%02d:%02d",f.getDepartureTime()/60, f.getDepartureTime()%60),f.getFlightDuration()});
         }
+        mapPanel.repaint();
     }
     public void inactivityWarning(){
         new InactivityDialog(this, "Warning",true);
@@ -140,16 +161,17 @@ public class MainFrame extends Frame {
         return southPanel;
     }*/
     //private Label status=new Label("",Label.LEFT);
-    private CardLayout northCard=new CardLayout();
-    private CardLayout centerCard=new CardLayout();
-    private Panel north=new Panel(northCard);
-    private Panel center=new Panel(centerCard);
-    //private Panel Map
+
     private ArrayList<Airport> airports=new ArrayList<>();
     private ArrayList<Flight> flights=new ArrayList<>();
     private DefaultTableModel airportModel = new DefaultTableModel(new String[]{"CODE", "NAME", "X", "Y"}, 0);
     private DefaultTableModel flightModel = new DefaultTableModel(new String[]{"FROM", "TO", "DEPARTURE", "DURATION"}, 0);
     private JTable airportTable = new JTable(airportModel);
     private JTable flightTable = new JTable(flightModel);
+    private CardLayout northCard=new CardLayout();
+    private CardLayout centerCard=new CardLayout();
+    private Panel north=new Panel(northCard);
+    private Panel center=new Panel(centerCard);
+    MapPanel mapPanel=new MapPanel(airports);
     InactivityTimer timer;
 }

@@ -38,6 +38,7 @@ public class AddAirportDialog extends Dialog {
                 try{
                     Airport a=new Airport(nameField.getText(),codeField.getText(),Integer.parseInt(X.getText()),Integer.parseInt(Y.getText()));
                     airports.add(a);
+                    owner.mapPanel.repaint();
                     tableModel.addRow(new Object[]{a.getCode(),a.getName(),String.valueOf(a.getX()),String.valueOf(a.getY())});
                     dispose();
                 }
