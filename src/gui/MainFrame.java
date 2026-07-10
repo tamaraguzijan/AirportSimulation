@@ -2,16 +2,19 @@ package gui;
 
 import exceptions.FileNotFound;
 import exceptions.InvalidFileFormat;
+import exceptions.SimulationException;
 import fileUtil.CSVHandler;
 import fileUtil.FileHandler;
 import fileUtil.JSONFileHandler;
 import model.Airport;
 import model.Flight;
+import model.Simulation;
 import util.InactivityTimer;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.awt.event.ItemEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.ArrayList;
@@ -32,14 +35,14 @@ public class MainFrame extends Frame {
         north.add(createNorthPanel(),"TABLE");
         north.add(createNorthMap(),"MAP");
         center.add(createCenterPanel(),"TABLE");
-        center.add(mapPanel,"MAP");
         airportTable.setDefaultEditor(Object.class, null);
         flightTable.setDefaultEditor(Object.class, null);
         airportTable.getTableHeader().setReorderingAllowed(false);
         flightTable.getTableHeader().setReorderingAllowed(false);
         timer=new InactivityTimer(this);
         timer.start();
-        //this.add(createSouthPanel(),BorderLayout.SOUTH);
+        mapPanel=new MapPanel(airports, timer);
+        center.add(createCenterMap(),"MAP");
         setVisible(true);
     }
     private Panel createCenterPanel(){
@@ -57,13 +60,86 @@ public class MainFrame extends Frame {
         centerPanel.add(flightsPanel);
         return centerPanel;
     }
+    private Panel createCenterMap(){
+        JScrollPane scroll = new JScrollPane(checkbox);
+        scroll.setPreferredSize(new Dimension(250, 400));
+        centerMap.add(mapPanel, BorderLayout.CENTER);
+        centerMap.add(scroll, BorderLayout.WEST);
+        return centerMap;
+    }
+    private Panel createCheckboxPanel(){
+        for (Airport a:airports){
+            Checkbox box=new Checkbox(a.getCode()+" - "+a.getName()+"("+a.getX()+","+a.getY()+")",true);
+            box.addItemListener(e->{
+                timer.interrupt();
+                if (e.getStateChange()== ItemEvent.DESELECTED){
+                    mapPanel.uncheck(a);
+                }
+                else mapPanel.check(a);
+                mapPanel.repaint();
+            });
+            checkbox.add(box);
+        }
+
+
+        return checkbox;
+
+    }
+    private void refreshCheckboxPanel(){
+        checkbox.removeAll();
+        createCheckboxPanel();
+        checkbox.revalidate();
+        checkbox.repaint();
+    }
     private Panel createNorthMap(){
         Panel northMap=new Panel();
         Button tableView=new Button("Go To Table");
+        Button startSim=new Button("Start Simulation");
+        Button stopSim=new Button("Stop Simulation");
+        Button restartSim=new Button("Restart");
         northMap.add(tableView);
+        northMap.add(startSim);
+        northMap.add(stopSim);
+        northMap.add(restartSim);
         tableView.addActionListener(e->{
+            timer.interrupt();
             northCard.show(north, "TABLE");
             centerCard.show(center,"TABLE");
+        });
+        startSim.addActionListener(e->{
+            timer.interrupt();
+            try{
+                if (simulation!=null && simulation.isAlive()) throw new SimulationException("Simulation already in progress!");
+                simulation=new Simulation(airports,flights,mapPanel,timer);
+                simulation.start();
+            }
+            catch (SimulationException se){
+                JOptionPane.showMessageDialog(this, se.getMessage(), "Warning", JOptionPane.INFORMATION_MESSAGE);
+            }
+
+        });
+        stopSim.addActionListener(e->{
+            try{
+                timer.interrupt();
+                if (simulation==null) return;
+                simulation.stopSimulation();
+                simulation.join();
+            }
+            catch (InterruptedException ie){}
+
+        });
+        restartSim.addActionListener(e->{
+            try{
+                timer.interrupt();
+                if (simulation==null) return;
+                simulation.stopSimulation();
+                simulation.join();
+                simulation=new Simulation(airports,flights,mapPanel,timer);
+                simulation.start();
+            }
+            catch (InterruptedException ie){}
+
+
         });
         return northMap;
     }
@@ -140,7 +216,7 @@ public class MainFrame extends Frame {
         });
         return northPanel;
     }
-    private void displayTable(){
+    public void displayTable(){
         airportModel.setRowCount(0);
         flightModel.setRowCount(0);
         for (Airport a:airports){
@@ -150,17 +226,13 @@ public class MainFrame extends Frame {
             flightModel.addRow(new Object[]{f.getAirport1().getCode(),f.getAirport2().getCode(),String.format("%02d:%02d",f.getDepartureTime()/60, f.getDepartureTime()%60),f.getFlightDuration()});
         }
         mapPanel.repaint();
+        refreshCheckboxPanel();
     }
     public void inactivityWarning(){
-        new InactivityDialog(this, "Warning",true);
+        EventQueue.invokeLater(()-> new InactivityDialog(this, "Warning",true));
+
     }
-    /*private Panel createSouthPanel(){
-        Panel southPanel=new Panel();
-        southPanel.add(status);
-        status.setForeground(Color.RED);
-        return southPanel;
-    }*/
-    //private Label status=new Label("",Label.LEFT);
+
 
     private ArrayList<Airport> airports=new ArrayList<>();
     private ArrayList<Flight> flights=new ArrayList<>();
@@ -172,6 +244,10 @@ public class MainFrame extends Frame {
     private CardLayout centerCard=new CardLayout();
     private Panel north=new Panel(northCard);
     private Panel center=new Panel(centerCard);
-    MapPanel mapPanel=new MapPanel(airports);
+    private Panel checkbox=new Panel(new GridLayout(0,1));
     InactivityTimer timer;
+    MapPanel mapPanel;
+    Panel centerMap=new Panel(new BorderLayout());
+    Simulation simulation;
+
 }

@@ -2,8 +2,8 @@ package model;
 
 import exceptions.IllegalArguments;
 
-import java.util.HashMap;
-
+import java.lang.reflect.Array;
+import java.util.*;
 
 
 public class Airport {
@@ -52,6 +52,15 @@ public class Airport {
         if (X<-180||X>180) throw new IllegalArguments("X has to be in [-180,180]");
         if (Y<-90||Y>90) throw new IllegalArguments("Y has to be in [-90,90]");
     }
+    public void setLastDepartureTime(int simTime){lastDepartureTime=simTime;}
+    public boolean checkDeparture(int simTime){return simTime-lastDepartureTime>=10 && peakQueue().getDepartureTime()>=simTime;}
+    public void pushToQueue(Flight f){waitingQueue.add(f);}
+    public Flight popFromQueue(){return waitingQueue.poll();}
+    public void clearQueue(){waitingQueue.clear(); lastDepartureTime=-10;}
+    public Flight peakQueue(){return waitingQueue.peek();}
+    public boolean hasWaitingPlanes(){return !waitingQueue.isEmpty();}
+    private int lastDepartureTime=-10;
+    private Queue<Flight> waitingQueue = new PriorityQueue<>(Comparator.comparingInt(Flight::getDepartureTime));
     static private HashMap<String,Airport> codes=new HashMap<>();
     private String name;
     private String code;
