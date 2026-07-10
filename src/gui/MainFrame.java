@@ -1,7 +1,13 @@
 package gui;
 
+import exceptions.FileNotFound;
+import exceptions.InvalidFileFormat;
+import fileUtil.CSVHandler;
+import fileUtil.FileHandler;
+import fileUtil.JSONFileHandler;
 import model.Airport;
 import model.Flight;
+import util.InactivityTimer;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -21,9 +27,16 @@ public class MainFrame extends Frame {
             }
         });
         this.setLayout(new BorderLayout());
+        //this.add(north,BorderLayout.N)
         this.add(createCenterPanel(), BorderLayout.CENTER);
         this.add(createNorthPanel(), BorderLayout.NORTH);
-        this.add(createSouthPanel(),BorderLayout.SOUTH);
+        airportTable.setDefaultEditor(Object.class, null);
+        flightTable.setDefaultEditor(Object.class, null);
+        airportTable.getTableHeader().setReorderingAllowed(false);
+        flightTable.getTableHeader().setReorderingAllowed(false);
+        timer=new InactivityTimer(this);
+        timer.start();
+        //this.add(createSouthPanel(),BorderLayout.SOUTH);
         setVisible(true);
     }
     private Panel createCenterPanel(){
@@ -57,22 +70,86 @@ public class MainFrame extends Frame {
         northButtons.add(save);
         northPanel.add(northButtons);
         addAirport.addActionListener(e->{
-            new AddAirportDialog(this, airports,airportModel,status);
+            timer.interrupt();
+            new AddAirportDialog(this, airports,airportModel);
+
+        });
+        addFlight.addActionListener(e->{
+            timer.interrupt();
+            new AddFlightDialog(this, flights, flightModel);
+            timer.interrupt();
+        });
+        load.addActionListener(e->{
+            timer.interrupt();
+            FileDialog fd=new FileDialog(this, "Load", FileDialog.LOAD);
+            fd.setVisible(true);
+            String path=fd.getDirectory()+fd.getFile();
+            if (fd.getFile()==null) return;
+            try{
+                FileHandler handler;
+                if (path.endsWith("csv")) handler=new CSVHandler();
+                else if (path.endsWith("json")) handler=new JSONFileHandler();
+                else throw new FileNotFound("Input file must be JSON or CSV!");
+                Airport.clearCodes();
+                airports.clear();
+                flights.clear();
+                handler.read(path,airports,flights);
+                displayTable();
+            }
+            catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.WARNING_MESSAGE);
+            }
+
+        });
+        save.addActionListener(e->{
+            timer.interrupt();
+            FileDialog fd=new FileDialog(this, "Save", FileDialog.SAVE);
+            fd.setVisible(true);
+            String path=fd.getDirectory()+fd.getFile();
+            if (fd.getFile()==null) return;
+            try{
+                FileHandler handler;
+                if (path.endsWith("csv")) handler=new CSVHandler();
+                else if  (path.endsWith("json")) handler=new JSONFileHandler();
+                else throw new FileNotFound("Output file must be JSON or CSV!");
+                handler.write(path,airports,flights);
+            }
+            catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.WARNING_MESSAGE);
+            }
         });
         return northPanel;
     }
-    private Panel createSouthPanel(){
+    private void displayTable(){
+        airportModel.setRowCount(0);
+        flightModel.setRowCount(0);
+        for (Airport a:airports){
+            airportModel.addRow(new Object[]{a.getCode(),a.getName(),String.valueOf(a.getX()),String.valueOf(a.getY())});
+        }
+        for (Flight f:flights){
+            flightModel.addRow(new Object[]{f.getAirport1().getCode(),f.getAirport2().getCode(),String.format("%02d:%02d",f.getDepartureTime()/60, f.getDepartureTime()%60),f.getFlightDuration()});
+        }
+    }
+    public void inactivityWarning(){
+        new InactivityDialog(this, "Warning",true);
+    }
+    /*private Panel createSouthPanel(){
         Panel southPanel=new Panel();
         southPanel.add(status);
         status.setForeground(Color.RED);
         return southPanel;
-    }
-    private Label status=new Label("",Label.LEFT);
+    }*/
+    //private Label status=new Label("",Label.LEFT);
+    private CardLayout northCard=new CardLayout();
+    private CardLayout centerCard=new CardLayout();
+    private Panel north=new Panel(northCard);
+    private Panel center=new Panel(centerCard);
+    //private Panel Map
     private ArrayList<Airport> airports=new ArrayList<>();
     private ArrayList<Flight> flights=new ArrayList<>();
     private DefaultTableModel airportModel = new DefaultTableModel(new String[]{"CODE", "NAME", "X", "Y"}, 0);
     private DefaultTableModel flightModel = new DefaultTableModel(new String[]{"FROM", "TO", "DEPARTURE", "DURATION"}, 0);
     private JTable airportTable = new JTable(airportModel);
     private JTable flightTable = new JTable(flightModel);
-
+    InactivityTimer timer;
 }

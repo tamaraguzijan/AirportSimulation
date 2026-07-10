@@ -11,7 +11,6 @@ import java.util.ArrayList;
 
 public class CSVHandler extends FileHandler {
 
-
     @Override
     public void read(String path, ArrayList<Airport> airports, ArrayList<Flight> flights) throws Exception {
         try(BufferedReader br=new BufferedReader(new FileReader(path))){

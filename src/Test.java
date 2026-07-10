@@ -7,8 +7,9 @@ import java.util.ArrayList;
 
 public class Test {
     static void main(String[] args) {
-        MainFrame frame=new MainFrame();
+        MainFrame frame = new MainFrame();
     }
+}
 
     /*
     public static void main(String[] args) {
@@ -41,4 +42,4 @@ public class Test {
            // e.printStackTrace();
         }
     }*/
-}
+

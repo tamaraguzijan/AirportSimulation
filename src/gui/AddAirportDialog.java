@@ -1,19 +1,18 @@
 package gui;
 
+import com.sun.tools.javac.Main;
 import exceptions.IllegalArguments;
 import model.Airport;
-import org.w3c.dom.Text;
+
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.util.ArrayList;
 
 public class AddAirportDialog extends Dialog {
 
-    public AddAirportDialog(Frame owner, ArrayList<Airport> airports, DefaultTableModel tableModel, Label status) {
+    public AddAirportDialog(MainFrame owner, ArrayList<Airport> airports, DefaultTableModel tableModel) {
         super(owner,"Add Airport", true);
         setSize(300,200);
         setLayout(new GridLayout(5,2));
@@ -34,7 +33,7 @@ public class AddAirportDialog extends Dialog {
         add(confirm);
         add(cancel);
         confirm.addActionListener(e -> {
-            status.setText("");
+            owner.timer.interrupt();
             try{
                 try{
                     Airport a=new Airport(nameField.getText(),codeField.getText(),Integer.parseInt(X.getText()),Integer.parseInt(Y.getText()));
@@ -47,12 +46,13 @@ public class AddAirportDialog extends Dialog {
                 }
             }
             catch(Exception ex){
-                JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-                /*
-                status.setText(ex.getMessage());*/
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.WARNING_MESSAGE);
             }
         });
-        cancel.addActionListener(e->dispose());
+        cancel.addActionListener(e->{
+                    owner.timer.interrupt();
+                    dispose();
+                });
         setVisible(true);
     }
 

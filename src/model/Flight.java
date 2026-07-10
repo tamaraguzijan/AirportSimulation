@@ -36,6 +36,7 @@ public class Flight {
         if (flightDuration <= 0)
             throw new IllegalArguments("The flight duration must be valid.");
         String[] parse = departure.split(":");
+        if (parse.length!=2) throw new IllegalArguments("Departure time must be in hh:mm format!");
         int h = Integer.parseInt(parse[0]);
         int m = Integer.parseInt(parse[1]);
         if (h>23||m>59) throw new IllegalArguments("Invalid departure time!");
