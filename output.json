@@ -8,7 +8,7 @@
 {"code":"SIN","name":"Singapore Changi","x":52,"y":1},
 {"code":"LAX","name":"Los Angeles International","x":-59,"y":34},
 {"code":"FRA","name":"Frankfurt Airport","x":4,"y":50},
-{"code":"AMS","name":"Amsterdam Schiphol","x":3,"y":52},
+{"code":"IST","name":"Amsterdam Schiphol","x":3,"y":52},
 {"code":"IST","name":"Istanbul Airport","x":15,"y":41},
 {"code":"ATL","name":"Hartsfield Jackson Atlanta","x":-42,"y":33},
 {"code":"PEK","name":"Beijing Capital","x":58,"y":40},

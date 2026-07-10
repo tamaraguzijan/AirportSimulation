@@ -53,7 +53,7 @@ public class Airport {
         if (Y<-90||Y>90) throw new IllegalArguments("Y has to be in [-90,90]");
     }
     public void setLastDepartureTime(int simTime){lastDepartureTime=simTime;}
-    public boolean checkDeparture(int simTime){return simTime-lastDepartureTime>=10 && peakQueue().getDepartureTime()>=simTime;}
+    public boolean checkDeparture(int simTime){return simTime-lastDepartureTime>=10 && peakQueue().getDepartureTime()<=simTime;}
     public void pushToQueue(Flight f){waitingQueue.add(f);}
     public Flight popFromQueue(){return waitingQueue.poll();}
     public void clearQueue(){waitingQueue.clear(); lastDepartureTime=-10;}

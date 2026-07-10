@@ -33,7 +33,6 @@ public class MainFrame extends Frame {
         add(north,BorderLayout.NORTH);
         add(center,BorderLayout.CENTER);
         north.add(createNorthPanel(),"TABLE");
-        north.add(createNorthMap(),"MAP");
         center.add(createCenterPanel(),"TABLE");
         airportTable.setDefaultEditor(Object.class, null);
         flightTable.setDefaultEditor(Object.class, null);
@@ -42,6 +41,8 @@ public class MainFrame extends Frame {
         timer=new InactivityTimer(this);
         timer.start();
         mapPanel=new MapPanel(airports, timer);
+        simLabel=new Label("00:00");
+        north.add(createNorthMap(),"MAP");
         center.add(createCenterMap(),"MAP");
         setVisible(true);
     }
@@ -95,12 +96,17 @@ public class MainFrame extends Frame {
         Panel northMap=new Panel();
         Button tableView=new Button("Go To Table");
         Button startSim=new Button("Start Simulation");
-        Button stopSim=new Button("Stop Simulation");
+        Button stopSim=new Button("Stop Simulation ");
         Button restartSim=new Button("Restart");
+        Button pauseSim=new Button("Pause");
+        Button resumeSim=new Button("Resume");
         northMap.add(tableView);
         northMap.add(startSim);
         northMap.add(stopSim);
         northMap.add(restartSim);
+        northMap.add(pauseSim);
+        northMap.add(resumeSim);
+        northMap.add(simLabel);
         tableView.addActionListener(e->{
             timer.interrupt();
             northCard.show(north, "TABLE");
@@ -110,7 +116,7 @@ public class MainFrame extends Frame {
             timer.interrupt();
             try{
                 if (simulation!=null && simulation.isAlive()) throw new SimulationException("Simulation already in progress!");
-                simulation=new Simulation(airports,flights,mapPanel,timer);
+                simulation=new Simulation(airports,flights,mapPanel,timer,simLabel);
                 simulation.start();
             }
             catch (SimulationException se){
@@ -119,27 +125,32 @@ public class MainFrame extends Frame {
 
         });
         stopSim.addActionListener(e->{
-            try{
-                timer.interrupt();
-                if (simulation==null) return;
-                simulation.stopSimulation();
-                simulation.join();
-            }
-            catch (InterruptedException ie){}
+
+            timer.interrupt();
+            if (simulation==null) return;
+            simulation.stopSimulation();
+
+
 
         });
         restartSim.addActionListener(e->{
-            try{
-                timer.interrupt();
-                if (simulation==null) return;
-                simulation.stopSimulation();
-                simulation.join();
-                simulation=new Simulation(airports,flights,mapPanel,timer);
-                simulation.start();
-            }
-            catch (InterruptedException ie){}
+
+            timer.interrupt();
+            if (simulation==null) return;
+            simulation.stopSimulation();
+
+            simulation=new Simulation(airports,flights,mapPanel,timer,simLabel);
+            simulation.start();
 
 
+
+        });
+        pauseSim.addActionListener(e->{
+            timer.interrupt();
+            if (simulation!=null) simulation.pause();
+        });
+        resumeSim.addActionListener(e->{
+            if(simulation!=null) simulation.resume();
         });
         return northMap;
     }
@@ -246,6 +257,7 @@ public class MainFrame extends Frame {
     private Panel center=new Panel(centerCard);
     private Panel checkbox=new Panel(new GridLayout(0,1));
     InactivityTimer timer;
+    Label simLabel;
     MapPanel mapPanel;
     Panel centerMap=new Panel(new BorderLayout());
     Simulation simulation;
